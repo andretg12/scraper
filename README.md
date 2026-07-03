@@ -3,7 +3,7 @@ This app scrapes data from Facebook pages, including the date, number of reactio
 
 Here are some of the features of this app:
 
-- **Scrape data from Facebook pages:** The app can scrape data from any Facebook page, including public pages, private pages, and groups.
+- **Scrape data from public Facebook pages:** The app collects post engagement metrics from publicly accessible Facebook pages.
 - **Analyze data:** The app analyzes the data it scrapes and generates useful insights in the form of graphs. These graphs can be used to track the performance of your competitors' pages over time, identify their strengths and weaknesses, and develop strategies to improve your own performance.
 - **Get a quick overview:** The app can be used to get a quick overview of your competitors' Facebook pages. This can be helpful for identifying which pages are performing well and which pages need improvement.
 
@@ -16,12 +16,40 @@ you can see this video about my app from here,because I have an issue with hosti
 _____________________
 
 ## Technical skills which I used in this project.
-- **python and OOP** 
+- **python and OOP**
 - **pandas**
  > To create data frame and clean data.
-- **Playwright** 
- > To scrape Facebook.
+- **Playwright**
+ > To load Facebook pages and scroll for posts.
 - **Streamlit**
- > To make wep app.
-- **Beautifoul Soup**
+ > To make web app.
+- **Beautiful Soup**
  > To extract data from HTML code
+
+## Project structure
+
+```
+src/
+  models.py                 # Post and scrape result models
+  scraper/
+    facebook_scraper.py     # Public scrape_page_posts() API
+    page_loader.py          # Playwright browser automation
+    content_parser.py       # HTML parsing into structured posts
+  reporting.py              # CSV export and Plotly charts
+web_app.py                  # Streamlit UI
+tests/                      # Parser unit tests
+```
+
+Run the app:
+
+```bash
+pip install -r requirements.txt
+playwright install chromium
+streamlit run web_app.py
+```
+
+Run tests:
+
+```bash
+pytest
+```

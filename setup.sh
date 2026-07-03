@@ -1,8 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
 mkdir -p ~/.streamlit/
 
 echo "\
-[server]\n\
-port = $PORT\n\
-enableCORS = false\n\
-headless = true\n\
+[server]
+port = ${PORT:-8501}
+enableCORS = false
+headless = true
 " > ~/.streamlit/config.toml
+
+python -m playwright install chromium
