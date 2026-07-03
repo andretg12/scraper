@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.exceptions import ScraperError
+from src.exceptions import ScraperNavigationError
 from src.models import Post, ScrapeDiagnostics, ScrapeResult, ScrapeStatus
 from src.scraper.content_parser import ContentParser
 from src.scraper.page_loader import PageLoader
@@ -33,7 +33,7 @@ class FacebookScraper:
     scrape = with_retry(
       attempts=self.retry_attempts,
       backoff=2.0,
-      exceptions=(ScraperError,),
+      exceptions=(ScraperNavigationError,),
     )(self._scrape_once)
 
     return scrape(page_url, num_posts)
@@ -115,10 +115,13 @@ class FacebookScraper:
       return df
 
     known_dates = df["Date"] != "Unknown date"
-    parsed_dates = pd.to_datetime(df.loc[known_dates, "Date"], errors="coerce", utc=True)
-    if parsed_dates.notna().any():
-      formatted = parsed_dates.dt.strftime("%Y-%m-%d %H:%M")
-      df.loc[known_dates, "Date"] = formatted.fillna(df.loc[known_dates, "Date"])
+    if known_dates.any():
+      parsed_dates = pd.to_datetime(df.loc[known_dates, "Date"], errors="coerce", utc=True)
+      formatted_dates = parsed_dates.dt.strftime("%Y-%m-%d %H:%M")
+      df.loc[known_dates, "Date"] = formatted_dates.where(
+        parsed_dates.notna(),
+        df.loc[known_dates, "Date"],
+      )
 
     for column in ("React", "Comment", "Share"):
       df[column] = pd.to_numeric(df[column], errors="coerce").fillna(0).astype(int)

@@ -263,9 +263,6 @@ class ContentParser:
     if normalized in INVALID_DATE_VALUES:
       return False
 
-    if any(token in normalized for token in INVALID_DATE_VALUES):
-      return False
-
     if ISO_DATE_PATTERN.search(value):
       return True
 

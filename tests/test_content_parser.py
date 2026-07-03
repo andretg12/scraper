@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from src.models import ScrapeStatus
+from src.exceptions import ScraperParseError
 from src.scraper.content_parser import ContentParser
 from src.scraper.facebook_scraper import FacebookScraper
 from src.scraper.page_loader import PageLoader
@@ -31,7 +32,7 @@ def test_parse_posts_from_fixture(parser: ContentParser) -> None:
 
 
 def test_parse_posts_empty_html_raises(parser: ContentParser) -> None:
-  with pytest.raises(Exception):
+  with pytest.raises(ScraperParseError):
     parser.parse_posts("")
 
 
@@ -52,11 +53,18 @@ def test_parse_posts_without_date_but_with_text(parser: ContentParser) -> None:
   assert result.posts[0].reactions == 15
 
 
-def test_login_wall_detection() -> None:
+def test_login_wall_detection_without_session() -> None:
   html = LOGIN_WALL_FIXTURE.read_text(encoding="utf-8")
   loader = PageLoader()
-  detected = loader._detect_login_wall(page=None, html=html, article_count=1)
+  detected = loader._detect_login_wall(page=None, html=html, article_count=3, session_loaded=False)
   assert detected is True
+
+
+def test_login_wall_not_flagged_when_session_loaded_and_enough_articles() -> None:
+  html = LOGIN_WALL_FIXTURE.read_text(encoding="utf-8")
+  loader = PageLoader()
+  detected = loader._detect_login_wall(page=None, html=html, article_count=5, session_loaded=True)
+  assert detected is False
 
 
 def test_build_diagnostics_login_blocked() -> None:

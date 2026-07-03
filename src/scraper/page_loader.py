@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-from __future__ import annotations
-
 import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-
-from bs4 import BeautifulSoup
 
 from src.models import PageLoadResult
 from src.utils.logger import get_logger
@@ -84,7 +80,9 @@ class PageLoader:
         scroll_rounds = self._scroll_until_enough_posts(page, num_posts)
         html = page.content()
         article_count = page.locator(POST_ARTICLE_SELECTOR).count()
-        login_wall_detected = self._detect_login_wall(page, html, article_count)
+        login_wall_detected = self._detect_login_wall(
+          page, html, article_count, session_loaded=session_loaded
+        )
       finally:
         context.close()
         browser.close()
@@ -186,7 +184,13 @@ class PageLoader:
 
     return scroll_rounds
 
-  def _detect_login_wall(self, page: Page | None, html: str, article_count: int) -> bool:
+  def _detect_login_wall(
+    self,
+    page: Page | None,
+    html: str,
+    article_count: int,
+    session_loaded: bool = False,
+  ) -> bool:
     password_visible = False
     if page is not None:
       try:
@@ -196,10 +200,17 @@ class PageLoader:
 
     lowered = html.lower()
     has_password_input = password_visible or 'name="pass"' in lowered or 'type="password"' in lowered
-    has_login_prompt = "log in" in lowered and ("forgot account" in lowered or "forgot password" in lowered)
-    sparse_content = article_count < 3
+    has_login_prompt = "log in" in lowered and (
+      "forgot account" in lowered or "forgot password" in lowered
+    )
 
-    return bool(has_password_input and has_login_prompt and sparse_content)
+    if not (has_password_input and has_login_prompt):
+      return False
+
+    if not session_loaded:
+      return True
+
+    return article_count < 3
 
   def _maybe_save_debug_html(self, html: str, page_url: str) -> str | None:
     if not self.debug:
