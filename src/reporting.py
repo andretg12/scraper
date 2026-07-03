@@ -1,7 +1,23 @@
+from __future__ import annotations
+
 import base64
 
 import pandas as pd
 import plotly.graph_objects as go
+
+from src.models import ScrapeDiagnostics, ScrapeStatus
+
+
+def scrape_status_message(diagnostics: ScrapeDiagnostics) -> tuple[str, str]:
+  if diagnostics.status == ScrapeStatus.LOGIN_BLOCKED:
+    return ("error", diagnostics.message)
+  if diagnostics.status == ScrapeStatus.NO_POSTS:
+    return ("warning", diagnostics.message)
+  if diagnostics.status == ScrapeStatus.PARSE_FAILED:
+    return ("error", diagnostics.message)
+  if diagnostics.status == ScrapeStatus.PARTIAL:
+    return ("warning", diagnostics.message)
+  return ("success", diagnostics.message)
 
 
 def download_data_csv(

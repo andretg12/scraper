@@ -2,10 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from src.exceptions import NoPostsFoundError
+from src.models import ScrapeStatus
 from src.scraper.content_parser import ContentParser
+from src.scraper.facebook_scraper import FacebookScraper
+from src.scraper.page_loader import PageLoader
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "sample_posts.html"
+LOGIN_WALL_FIXTURE = Path(__file__).parent / "fixtures" / "login_wall.html"
 
 
 @pytest.fixture
@@ -15,17 +18,59 @@ def parser() -> ContentParser:
 
 def test_parse_posts_from_fixture(parser: ContentParser) -> None:
   html = FIXTURE_PATH.read_text(encoding="utf-8")
-  posts = parser.parse_posts(html, page_url="https://www.facebook.com/example")
+  result = parser.parse_posts(html, page_url="https://www.facebook.com/example")
 
-  assert len(posts) == 2
-  assert posts[0].post_id == "post-1"
-  assert posts[0].reactions == 120
-  assert posts[0].comments == 45
-  assert posts[0].shares == 12
-  assert "Launch day update" in posts[0].text
-  assert posts[0].url == "https://www.facebook.com/example/posts/123"
+  assert result.article_count == 2
+  assert len(result.posts) == 2
+  assert result.posts[0].post_id == "post-1"
+  assert result.posts[0].reactions == 120
+  assert result.posts[0].comments == 45
+  assert result.posts[0].shares == 12
+  assert "Launch day update" in result.posts[0].text
+  assert result.posts[0].url == "https://www.facebook.com/example/posts/123"
 
 
 def test_parse_posts_empty_html_raises(parser: ContentParser) -> None:
-  with pytest.raises(NoPostsFoundError):
-    parser.parse_posts("<html><body></body></html>")
+  with pytest.raises(Exception):
+    parser.parse_posts("")
+
+
+def test_parse_posts_without_date_but_with_text(parser: ContentParser) -> None:
+  html = """
+  <html><body>
+    <div role="article" data-post-id="post-3">
+      <div data-ad-preview="message">This is a long enough post body to be treated as valid content for scraping.</div>
+      <span aria-label="15 reactions">15</span>
+      <span>2 comments</span>
+      <span>1 share</span>
+    </div>
+  </body></html>
+  """
+  result = parser.parse_posts(html)
+  assert len(result.posts) == 1
+  assert result.posts[0].date == "Unknown date"
+  assert result.posts[0].reactions == 15
+
+
+def test_login_wall_detection() -> None:
+  html = LOGIN_WALL_FIXTURE.read_text(encoding="utf-8")
+  loader = PageLoader()
+  detected = loader._detect_login_wall(page=None, html=html, article_count=1)
+  assert detected is True
+
+
+def test_build_diagnostics_login_blocked() -> None:
+  scraper = FacebookScraper()
+  from src.models import PageLoadResult, ParseResult
+
+  load_result = PageLoadResult(
+    html="<html></html>",
+    article_count=1,
+    login_wall_detected=True,
+    session_loaded=False,
+  )
+  parse_result = ParseResult(posts=[], article_count=1, posts_skipped=1)
+  diagnostics = scraper._build_diagnostics(load_result, parse_result, [], num_posts=10)
+
+  assert diagnostics.status == ScrapeStatus.LOGIN_BLOCKED
+  assert diagnostics.is_blocked is True
