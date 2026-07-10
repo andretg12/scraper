@@ -305,13 +305,14 @@ Evidence:
 
 ### BASE-001 — Consolidate the canonical baseline
 
-Status: `READY`
+Status: `IN PROGRESS`
 
 Priority: P0
 
 Dependencies: PLAN-001
 
-Owner / branch / started: Unassigned
+Owner / branch / started: Cursor agent /
+`cursor/p0-scraper-refactor-2833` / 2026-07-10 20:40 UTC
 
 Context:
 
