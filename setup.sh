@@ -10,4 +10,4 @@ enableCORS = false
 headless = true
 " > ~/.streamlit/config.toml
 
-python -m playwright install chromium
+python3 -m playwright install chromium

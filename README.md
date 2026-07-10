@@ -59,3 +59,32 @@ Run tests:
 ```bash
 pytest
 ```
+
+## Facebook session (recommended)
+
+Facebook often blocks unauthenticated scraping with login walls. To improve reliability:
+
+1. Log into Facebook locally in a browser.
+2. Export a Playwright storage file:
+
+```bash
+playwright codegen --save-storage=config/facebook_storage.json https://www.facebook.com
+```
+
+3. Keep `config/facebook_storage.json` local (gitignored). Or set:
+
+```bash
+export FACEBOOK_STORAGE_STATE=/path/to/facebook_storage.json
+```
+
+See `config/facebook_storage.example.json` for the expected file shape.
+
+## Debug and logging
+
+```bash
+export SCRAPER_DEBUG=1              # save raw HTML under output/
+export SCRAPER_DEBUG_DIR=output     # optional output directory
+export SCRAPER_LOG_LEVEL=DEBUG      # verbose scraper logs
+```
+
+The Streamlit UI shows scrape diagnostics after each run, including whether a login wall was detected and how many post elements were found vs parsed.

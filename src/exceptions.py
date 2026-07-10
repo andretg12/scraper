@@ -8,7 +8,3 @@ class ScraperNavigationError(ScraperError):
 
 class ScraperParseError(ScraperError):
   """Raised when page HTML cannot be parsed into posts."""
-
-
-class NoPostsFoundError(ScraperError):
-  """Raised when no posts are found on the page."""
