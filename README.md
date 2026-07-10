@@ -1,6 +1,12 @@
 # scrape Facebook pages by playwright
 This app scrapes data from Facebook pages, including the date, number of reactions, number of comments, and number of shares for each post. It then analyzes this data and generates useful insights in the form of graphs. This app can be used to get a quick overview of your competitors' Facebook pages, identify their strengths and weaknesses, and develop strategies to improve your own performance.
 
+## Engineering execution plan
+
+The architecture, dependency-ordered backlog, task acceptance criteria, risk
+register, and agent handoff process for the Facebook Group vehicle-listing product
+are maintained in [WORKLOG.md](WORKLOG.md).
+
 Here are some of the features of this app:
 
 - **Scrape data from public Facebook pages:** The app collects post engagement metrics from publicly accessible Facebook pages.
