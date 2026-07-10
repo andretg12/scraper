@@ -1692,6 +1692,10 @@ Owner: Cursor agent
 
 Branch: `cursor/p0-scraper-refactor-2833`
 
+Initial commit: `abfa649`
+
+PR: <https://github.com/andretg12/scraper/pull/1>
+
 Outcome: Completed
 
 Summary:
@@ -1708,8 +1712,12 @@ Files changed:
 
 Validation:
 
-- `git diff --check`
-- `python3 -m compileall -q src web_app.py tests`
+- `git diff --check HEAD^ HEAD` — passed.
+- `python3 -m compileall -q src web_app.py tests` — passed.
+- Work-log audit — 33 task sections and 33 acceptance-criteria sections.
+- README link audit — `WORKLOG.md` target exists.
+- `python3 -m pytest -q` — not run because pytest is not installed in the
+  current environment; dependency setup is part of QLT-001.
 
 Remaining risks:
 
