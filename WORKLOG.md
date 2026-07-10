@@ -13,22 +13,23 @@ history.
 
 Last reviewed: 2026-07-10
 
-Program state: **Architecture and backlog defined; product implementation not
-started**
+Program state: **Canonical hardened baseline consolidated; foundational product
+tasks ready**
 
 Current repository facts at review time:
 
 - `main` contains the original public Facebook Page scraper.
-- `cursor/p0-scraper-refactor-2833` / draft PR #1 contains the modular P0
-  refactor.
-- `cursor/live-scrape-hardening-2833` / draft PR #2 contains P0 plus session and
-  diagnostic hardening and should be evaluated as the likely canonical baseline.
-- Neither draft PR has CI status checks.
+- `cursor/p0-scraper-refactor-2833` / draft PR #1 is the canonical implementation
+  baseline. Merge commit `574b23f` combines the modular P0 refactor, session and
+  diagnostic hardening, review fixes, and this execution plan.
+- `cursor/live-scrape-hardening-2833` / draft PR #2 is explicitly superseded by
+  PR #1 and must not receive new work.
+- The canonical PR does not yet have CI status checks; this is QLT-001.
 - The implemented product scrapes public Page engagement. It does not yet scrape
   member-only Groups, extract vehicle listings, persist history, or compare
   prices.
-- Python sources compile. Tests could not be run in the reviewed environment
-  because its dependencies were not installed.
+- Dependency integrity, Python source compilation, and all six existing tests
+  pass on the canonical baseline.
 
 Before starting any task, verify these facts; branches and PRs may have changed.
 
@@ -305,7 +306,7 @@ Evidence:
 
 ### BASE-001 — Consolidate the canonical baseline
 
-Status: `IN PROGRESS`
+Status: `DONE`
 
 Priority: P0
 
@@ -313,6 +314,8 @@ Dependencies: PLAN-001
 
 Owner / branch / started: Cursor agent /
 `cursor/p0-scraper-refactor-2833` / 2026-07-10 20:40 UTC
+
+Completed: 2026-07-10
 
 Context:
 
@@ -331,12 +334,12 @@ Instructions:
 
 Acceptance criteria:
 
-- [ ] One documented canonical implementation branch contains all intended
+- [x] One documented canonical implementation branch contains all intended
   baseline work.
-- [ ] There is no conflicting duplicate implementation PR.
-- [ ] The canonical branch has a clean working tree and no committed secrets.
-- [ ] Python source compilation and the existing test suite pass.
-- [ ] README and this work log describe the actual merged or pending baseline.
+- [x] There is no conflicting duplicate implementation PR.
+- [x] The canonical branch has a clean working tree and no committed secrets.
+- [x] Python source compilation and the existing test suite pass.
+- [x] README and this work log describe the actual merged or pending baseline.
 
 Validation:
 
@@ -350,11 +353,21 @@ python3 -m pytest -q
 Handoff evidence required: canonical branch, commit, PR URL, superseded PR
 disposition, commands and results.
 
+Result:
+
+- Canonical branch: `cursor/p0-scraper-refactor-2833`.
+- Canonical merge commit: `574b23f`.
+- Canonical PR: <https://github.com/andretg12/scraper/pull/1>.
+- PR #2 is marked superseded and points contributors to PR #1.
+- `config/facebook_storage.json` is gitignored; only a placeholder example is
+  committed.
+- `pip check`, source compilation, and all six tests pass.
+
 ---
 
 ### QLT-001 — Establish reproducible tooling and CI
 
-Status: `BACKLOG`
+Status: `READY`
 
 Priority: P0
 
@@ -364,8 +377,8 @@ Owner / branch / started: Unassigned
 
 Context:
 
-Dependencies use open-ended lower bounds, there is no lockfile, and neither draft
-PR has automated checks.
+Dependencies use open-ended lower bounds, there is no lockfile, and the canonical
+PR has no automated checks.
 
 Instructions:
 
@@ -401,7 +414,7 @@ and any temporarily excluded lint/type rules.
 
 ### ARC-001 — Record service boundaries and architecture decisions
 
-Status: `BACKLOG`
+Status: `READY`
 
 Priority: P0
 
@@ -439,7 +452,7 @@ Validation: architecture review by one engineer who did not author the ADRs.
 
 ### SEC-001 — Threat model, authorization, privacy, and retention policy
 
-Status: `BACKLOG`
+Status: `READY`
 
 Priority: P0
 
@@ -1639,8 +1652,9 @@ Add decisions chronologically. Do not rewrite prior decisions; supersede them.
 | DEC-001 | 2026-07-10 | Accepted | Build a separate Group/listing pipeline rather than overloading the Page scraper. | Preserves compatibility and creates clear domain boundaries. |
 | DEC-002 | 2026-07-10 | Accepted | Use legitimate session state and stop on access challenges; do not implement evasion mechanisms. | Reduces account/security risk and creates auditable behavior. |
 | DEC-003 | 2026-07-10 | Accepted | Dashboard reads persisted data; browser collection runs only in background workers. | Prevents request amplification and improves reliability. |
-| DEC-004 | 2026-07-10 | Proposed | Use PR #2 as the canonical baseline and supersede PR #1 after verification. | PR #2 appears to contain P0 plus hardening; BASE-001 must verify. |
+| DEC-004 | 2026-07-10 | Superseded | Use PR #2 as the canonical baseline and supersede PR #1 after verification. | Verification found that both branches diverged after the shared P0 commit; DEC-006 records the consolidation choice. |
 | DEC-005 | 2026-07-10 | Proposed | PostgreSQL is the production store; SQLite may be a local adapter. | Requires confirmation in ARC-001. |
+| DEC-006 | 2026-07-10 | Accepted | Merge all PR #2 hardening commits into PR #1 and use PR #1 as the canonical baseline. | PR #1 already held the canonical work log; merging the complete hardening branch produced one superset without dropping either branch's work. PR #2 is explicitly superseded. |
 
 Decision template:
 
@@ -1661,7 +1675,7 @@ Decision template:
 | R-007 | Currency or unit conversion creates misleading comparisons. | Medium / High | Decimal math, stored rate/source/time, source values retained. | Comparison discrepancy / domain owner |
 | R-008 | Browser workers exhaust infrastructure. | Medium / High | Serialized account work, queue, resource limits, circuit breaker. | Resource saturation / operations |
 | R-009 | Platform terms or organizational policy prohibit intended use. | Unknown / Critical | Complete SEC-001 and obtain approval before production collection. | Legal/security review / product owner |
-| R-010 | Two overlapping PRs create divergent baselines. | High / Medium | Complete BASE-001 before feature development. | New changes land on both branches / lead engineer |
+| R-010 | Two overlapping PRs create divergent baselines. | Low / Medium | Resolved by BASE-001: PR #1 is canonical and PR #2 is marked superseded. Reopen if new work lands on PR #2. | New changes land on superseded branch / lead engineer |
 
 ## 13. Open product decisions
 
@@ -1724,6 +1738,66 @@ Remaining risks:
 
 - Canonical PR/branch remains unresolved until BASE-001.
 - Environment dependencies must be installed before pytest can run.
+
+### LOG-0002 — Canonical baseline consolidation
+
+Date: 2026-07-10
+
+Task: BASE-001
+
+Owner: Cursor agent
+
+Branch: `cursor/p0-scraper-refactor-2833`
+
+Canonical merge commit: `574b23f`
+
+Canonical PR: <https://github.com/andretg12/scraper/pull/1>
+
+Superseded PR: <https://github.com/andretg12/scraper/pull/2>
+
+Outcome: Completed
+
+Context:
+
+- PR #1 and PR #2 shared P0 commit `5712dd7` and then diverged.
+- PR #1 added the engineering work log.
+- PR #2 added session support, scrape diagnostics, logging, parser hardening, UI
+  diagnostics, and review fixes.
+
+Changes:
+
+- Merged the complete PR #2 branch into PR #1 with no unresolved conflicts.
+- Preserved the README work-log link and session documentation.
+- Marked PR #2 as superseded and directed new work to PR #1.
+- Updated program status, task readiness, decision DEC-006, and risk R-010.
+
+Acceptance evidence:
+
+- Canonical branch contains both sides of the divergence and merge commit
+  `574b23f`.
+- PR #2 title/body explicitly mark it superseded.
+- `config/facebook_storage.json` is excluded by `.gitignore`; the committed
+  example contains placeholder values only.
+- Working tree was clean after merge and validation.
+
+Validation:
+
+- `python3 -m pip install --user -r requirements.txt` — passed.
+- `python3 -m pip check` — no broken requirements.
+- `python3 -m compileall -q src web_app.py tests` — passed.
+- `python3 -m pytest -q` — 6 passed.
+- `git check-ignore -v --no-index config/facebook_storage.json` — matched
+  `.gitignore`.
+
+Decisions:
+
+- DEC-004 superseded by DEC-006.
+
+Remaining risks / follow-up:
+
+- QLT-001 must add deterministic dependency locking and required CI checks.
+- The baseline remains a Page scraper; Group product work begins only after the
+  ready architecture and security tasks.
 
 ### Work-session entry template
 
